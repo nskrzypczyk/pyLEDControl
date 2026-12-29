@@ -58,6 +58,25 @@ Please proceed with [the preparation of the frontend](#building-the-frontend-and
 pyLEDControl includes a React-based frontend which is used to e.g. change the current effect and brightness. Moreover it is capable of change effect related options as long as they are defined in the `.py`-counterpart. 
 To build the frontend run `npm run build`. After this, copy the `build` directory to the same place on your Raspi system. This can be done e.g. via sftp or a remote VS Code connection to your Raspi.
 
+## Python tests
+
+With the Python dependencies installed, start in the repository root and run the offline checks.
+
+```sh
+cd pyLEDControl
+python -m unittest discover -s tests -t . -v
+```
+
+The tests use an in-memory matrix and a temporary weather cache. They need no
+personal `settings.py`, API access, emulator or LED panel. The top-level directory
+(`-t .`) keeps the test packages separate from the application imports.
+
+To see an effect on a configured development machine, run
+`python -m tests.effects.test_rainbow_wave` or `python -m tests.effects.test_weather`
+from the same directory. The weather demo uses your configured location and the
+live weather service. On a configured Raspberry Pi, run
+`python -m tests.adapter.real_matrix_test` to check the panel. Press Ctrl+C to stop a demo.
+
 ## Participate
 
 Feel free to participate in this project! Check out the corresponding [GitHub board](https://github.com/users/nskrzypczyk/projects/1) in which current problems as well as the project's progress are documented. If you find issues, whether it be code, setup et cetera, do not hesitate to create a new board entry :) 

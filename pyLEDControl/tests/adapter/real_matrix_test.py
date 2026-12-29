@@ -5,24 +5,30 @@
 import sys
 import unittest
 import multiprocessing
-from control.adapter.real_matrix import RealMatrix
-from control.effects.rainbow_wave import RainbowWave
-from settings import rgb_options
 
 
+def show_rainbow():
+    from control.adapter.real_matrix import RealMatrix
+    from control.effects.rainbow_wave import RainbowWave
+    from tests import run_demo
+
+    run_demo(RealMatrix, RainbowWave)
+
+
+def display_process():
+    worker = multiprocessing.Process(target=show_rainbow)
+    worker.start()
+    worker.join()
+    sys.exit(worker.exitcode)
+
+
+@unittest.skipUnless(__name__ == "__main__", "Manual Raspberry Pi display check")
 class TestRealMatrix(unittest.TestCase):
     def test_rgb_matrix(self):
-        def child_process2():    
-            matrix = RealMatrix(options=rgb_options())
-            RainbowWave.run(matrix)
-        def child_process1():
-            p1 = multiprocessing.Process(target=child_process2)
-            p1.start()
-            p1.join()
-
-        p = multiprocessing.Process(target=child_process1)
+        p = multiprocessing.Process(target=display_process)
         p.start()
         p.join()
+        self.assertEqual(p.exitcode, 0)
 
 
 if __name__ == "__main__":
